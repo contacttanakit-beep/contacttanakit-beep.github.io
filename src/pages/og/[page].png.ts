@@ -7,7 +7,7 @@ import sharp from 'sharp';
 import { site } from '../../data/site';
 
 const cards: Record<string, { title: string; note: string }> = {
-  home: { title: `Hi, I’m ${site.name}.`, note: site.city },
+  home: { title: `Hi, I’m ${site.name}.`, note: 'Projects, photos and how to reach me' },
   projects: { title: 'Projects', note: `by ${site.name}` },
 };
 

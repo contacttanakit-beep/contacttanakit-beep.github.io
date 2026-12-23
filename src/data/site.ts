@@ -4,7 +4,6 @@ export const site = {
   url: 'https://example.com', // [your web address], needed for social previews
   name: 'Tanakit',
   fullName: 'Tanakit Inkaew',
-  city: 'Bangkok, Thailand',
   intro: 'I study information technology at KMUTT, and I co-founded Certrace, an AI platform that helps Thai exporters report their carbon data.',
   aside: 'I’m also a web developer intern at Tripforge.',
   // The coloured band on the home page.

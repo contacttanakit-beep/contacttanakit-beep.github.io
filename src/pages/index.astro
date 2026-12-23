@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+import profile from '../assets/profile.jpg';
 import Contact from '../components/Contact.astro';
 import Cat from '../components/Cat.astro';
 import Line from '../components/Line.astro';
@@ -30,7 +32,7 @@ import { featuredProjects } from '../data/projects';
       </div>
     </div>
     <p class="lead">{site.intro}</p>
-    <p class="aside">I live in {site.city}. {site.aside}</p>
+    <p class="aside">{site.aside}</p>
   </section>
 
   <section class="hobby">
@@ -51,21 +53,11 @@ import { featuredProjects } from '../data/projects';
   </section>
 
   <section id="contact">
-    <div>
-      <h2>Say hello</h2>
-      <Contact />
-    </div>
-    <div class="stamp">
-      <div>
-        <svg viewBox="0 0 200 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <rect width="200" height="210" fill="#b9d9eb"/>
-          <circle cx="132" cy="78" r="36" fill="#ffffff"/>
-          <path d="M0 150C45 98 82 112 118 146S176 158 200 128V210H0Z" fill="#0077c8"/>
-          <path d="M0 184C50 150 110 196 200 164V210H0Z" fill="#003087"/>
-        </svg>
-        <p>{site.city}</p>
-      </div>
-    </div>
+    <h2 class="sr-only">Contact</h2>
+    <Image class="profile" src={profile} width={176} height={176} densities={[1, 2]} alt={`${site.fullName} in a dark suit and white shirt`} />
+    <Contact />
+    <!-- The travelling line finishes here by drawing a heart (see Line.astro). -->
+    <div class="finish"></div>
   </section>
   <Line />
 </Base>
@@ -82,14 +74,6 @@ import { featuredProjects } from '../data/projects';
   .me { flex: none; width: clamp(7.75rem, 25vw, 18rem); margin-bottom: -9px; }
   .lead { margin-top: 2.25rem; max-width: 34rem; font-size: 1.375rem; line-height: 1.5; }
   .aside { margin-top: 1rem; max-width: 34rem; color: var(--soft); }
-  /* Perforated edge: a row of holes punched around the stamp. */
-  .stamp { rotate: 4deg; filter: drop-shadow(0 8px 14px #0003); }
-  /* Width and height must be multiples of 16px so the holes line up at the corners. */
-  .stamp > div { display: flex; flex-direction: column; width: 256px; height: 304px; padding: 20px 20px 16px; background: #fff; color: #003087;
-    mask: linear-gradient(#000 0 0) center / calc(100% - 16px) calc(100% - 16px) no-repeat, linear-gradient(#000 0 0), radial-gradient(circle, #000 5px, #0000 5.5px) -8px -8px / 16px 16px;
-    mask-composite: add, exclude; }
-  .stamp svg { display: block; width: 100%; flex: 1; min-height: 0; }
-  .stamp p { padding-top: 0.6rem; font: 700 1.125rem/1.2 var(--display); }
   .hobby { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem clamp(2rem, 6vw, 5rem); padding-block: clamp(3rem, 7vw, 5.5rem); 
     /* A colour band to both edges of the window. */
     border-image: conic-gradient(var(--band) 0 0) fill 0 / 0 / 0 100vmax; }
@@ -97,22 +81,25 @@ import { featuredProjects } from '../data/projects';
   /* On the home page the wandering line separates the projects, so the rules go. */
   .work :global(li) { border: 0; padding-block: 2rem; }
   .work :global(li:first-child) { padding-top: 0.75rem; }
-  #contact { display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: center; }
+  #contact { display: flex; flex-direction: column; align-items: center; }
+  #contact :global(.contact) { flex-direction: row; justify-content: center; margin-top: 1.75rem; }
+  .profile { display: block; width: clamp(8.5rem, 16vw, 11rem); height: auto; aspect-ratio: 1; border-radius: 50%; box-shadow: 0 0 0 6px var(--band), 0 10px 24px #0003; }
+  .finish { width: 100%; height: clamp(11rem, 18vw, 14rem); }
+  .sr-only { position: absolute !important; width: 1px; height: 1px; margin: 0 !important; overflow: hidden; clip-path: inset(50%); }
   /* Entrances, switched on by the `motion` class and played by Line.astro. */
-  :global(.motion) :is(.hobby > *, .work > h2, .work :global(li), .pics > h2, .hint, #contact h2, #contact :global(li)) { opacity: 0; transform: translateY(44px); transition: opacity 0.6s, transform 0.8s cubic-bezier(0.2, 1.3, 0.4, 1); }
+  :global(.motion) :is(.hobby > *, .work > h2, .work :global(li), .pics > h2, .hint, .profile, #contact :global(li)) { opacity: 0; transform: translateY(44px); transition: opacity 0.6s, transform 0.8s cubic-bezier(0.2, 1.3, 0.4, 1); }
   :global(.motion) .pics :global(.table > li) { opacity: 0; transform: translate(-35%, 70px) rotate(-32deg); transition: opacity 0.4s, transform 0.9s cubic-bezier(0.2, 1.1, 0.4, 1); }
   :global(.motion) .pics :global(.table > li:nth-child(even)) { transform: translate(35%, 70px) rotate(32deg); }
   :global(.motion) :is(.hobby, .work, .pics, #contact) :global(.in) { opacity: 1 !important; transform: none !important; }
   :global(.measure) :is(.hobby, .work, .pics, #contact) :global(*) { transition: none !important; transform: none !important; }
-  .stamp:global(.posted) > div { animation: thump 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
-  @keyframes thump { 0% { transform: scale(1.35) rotate(-9deg); } 55% { transform: scale(0.93) rotate(2deg); } 100% { transform: none; } }
+  .profile:global(.cheer) { animation: thump 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
+  @keyframes thump { 40% { transform: scale(1.08) rotate(-3deg); } 70% { transform: scale(0.97) rotate(1deg); } 100% { transform: none; } }
   .hint { margin: -0.75rem 0 2.25rem; color: var(--soft); }
   .touch { display: none; }
   @media (hover: none) { .mouse { display: none; } .touch { display: inline; } }
   @media (max-width: 48rem) {
     .hobby { grid-template-columns: 1fr; }
     h1 { font-size: clamp(2.3rem, 10.5vw, 4rem); }
-    .stamp > div { width: 144px; height: 176px; padding: 14px 14px 12px; }
-    .stamp p { font-size: 1rem; }
-    }
+    #contact :global(.contact) { font-size: 1.1875rem; gap: 0.25rem 1.25rem; }
+  }
 </style>

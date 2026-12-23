@@ -1,9 +1,9 @@
 ---
 // One line that enters from the top, underlines the name, draws the person,
-// then follows the visitor down the page behind a salapao.
+// follows the visitor down the page behind a salapao, and ends by drawing a heart.
 import Bun from './Bun.astro';
 ---
-<svg id="line" aria-hidden="true"><path class="lead" /><path class="trail" /></svg>
+<svg id="line" aria-hidden="true"><path class="heart" /><path class="lead" /><path class="trail" /></svg>
 <Bun />
 
 <script>
@@ -14,7 +14,7 @@ import Bun from './Bun.astro';
   const lead = $<SVGPathElement>('#line .lead');
   const trail = $<SVGPathElement>('#line .trail');
   const bun = $('#bun');
-  const stamp = $('.stamp');
+  const profile = $('.profile'), heart = $<SVGPathElement>('#line .heart');
   const person = $<SVGSVGElement>('#person');
   const eyes = $<SVGGElement>('#person .eyes');
   const catEyes = $<SVGGElement>('#cat .look');
@@ -44,7 +44,7 @@ import Bun from './Bun.astro';
     return d;
   }
 
-  let leadLength = 0, trailLength = 0;
+  let leadLength = 0, trailLength = 0, heartStart = 0;
   // How much of the trail to show for each STEP pixels down the page, starting at `top`.
   const STEP = 8;
   let reach: number[] = [], top = 0;
@@ -75,9 +75,11 @@ import Bun from './Bun.astro';
 
     const hobby = box($('.hobby')), work = box($('.work')), title = words($('.work h2')), list = box($('.work .projects'));
     const pics = box($('.pics')), table = box($('.table')), rows = [...document.querySelectorAll('.table > li')].map(box);
-    const hello = box($('#contact')), post = box(stamp);
+    const hello = box($('#contact')), finish = box($('.finish'));
     const mid = (a: number, b: number, k = 0.5) => a + (b - a) * k;
     const wide = R - L;
+    // The heart at the very end: its point, and half its width.
+    const a = Math.min(58, (finish.b - finish.t) * 0.31), tipX = mid(finish.l, finish.r), tipY = finish.b - a * 0.55;
     // Behind the photos: aim for the middle of the row break.
     const second = rows.find((r) => r.t > rows[0].b - 40) ?? rows[rows.length - 1];
     const seam = second.t - 10;
@@ -120,13 +122,20 @@ import Bun from './Bun.astro';
       [R - wide * 0.1, across - 4], [mid(L, R), across + 6], [L + wide * 0.1, across - 4],
       [L, pics.t + 30], [L + 2, table.t], [L - 1, mid(table.t, seam)], [L + wide * 0.12, seam - 8], [mid(L, R), seam + 8], [R - wide * 0.12, seam - 6],
       [R, mid(seam, table.b, 0.3)], [R - 2, table.b - 20], [R - wide * 0.12, last + 2], [mid(L, R), last - 8], [L + wide * 0.1, last + 4],
-      [L, hello.t + 24], [L + 3, hello.b - 40], [L + wide * 0.08, hello.b + 22], [mid(L, post.l), hello.b + 34], [post.l - 34, hello.b + 8], [post.l - 8, mid(post.t, post.b, 0.72)],
+      [L, hello.t + 24], [L + 3, mid(hello.t, finish.t)], [L, finish.t + 10], [L + wide * 0.05, tipY - 4], [mid(L, tipX - 1.5 * a, 0.55), tipY + a * 0.3], [tipX - 1.5 * a, tipY + a * 0.34],
     ];
-    trail.setAttribute('d', curve(points));
+    // The finish: into the point of a heart, once round it, and out the other side.
+    const c = (...n: number[]) => 'C' + n.map((v, i) => (i % 2 ? tipY : tipX) + v * a).join(' ');
+    const outline = c(0.4, -0.33, 1.04, -0.75, 1, -1.27) + c(0.98, -1.66, 0.74, -1.84, 0.5, -1.83) + c(0.25, -1.82, 0.06, -1.66, 0, -1.38)
+      + c(-0.08, -1.7, -0.28, -1.86, -0.54, -1.84) + c(-0.8, -1.82, -1.02, -1.62, -1, -1.22) + c(-0.98, -0.74, -0.4, -0.34, 0, 0);
+    heart.setAttribute('d', `M${tipX} ${tipY}${outline}Z`);
+    heart.style.transformOrigin = `${tipX}px ${tipY - a}px`;
+    trail.setAttribute('d', curve(points) + c(-1.05, 0.36, -0.45, 0.36, 0, 0) + outline + c(0.4, 0.34, 0.95, 0.4, 1.55, 0.16));
 
     root.classList.remove('measure');
     leadLength = lead.getTotalLength();
     trailLength = trail.getTotalLength();
+    heartStart = trailLength - heart.getTotalLength() - a * 3.6;
     top = trail.getPointAtLength(0).y;
     const raw: number[] = [];
     let at = 0;
@@ -208,14 +217,18 @@ import Bun from './Bun.astro';
       requestAnimationFrame(frame);
       return;
     }
-    const goal = target(), step = (goal - drawn) * (1 - Math.exp(-dt / 160));
+    const goal = target();
+    let step = (goal - drawn) * (1 - Math.exp(-dt / 160));
+    // Take about a second over the heart, so it is seen being drawn.
+    if (drawn + step > heartStart) step = Math.min(step, Math.max(heartStart - drawn, ((trailLength - heartStart) / 1100) * dt));
     drawn = Math.abs(goal - drawn) < 1.5 ? goal : drawn + step;
     draw(trail, trailLength, drawn);
     put(trail, drawn);
     const moving = drawn !== goal, posted = drawn === trailLength;
     bun.classList.toggle('moving', moving);
     bun.classList.toggle('happy', posted);
-    stamp.classList.toggle('posted', posted);
+    heart.classList.toggle('on', posted);
+    profile.classList.toggle('cheer', posted);
     if (moving) requestAnimationFrame(frame);
     else { running = false; bun.style.setProperty('--tilt', '0deg'); tilt = 0; }
   }
@@ -228,7 +241,7 @@ import Bun from './Bun.astro';
 
   function refresh() {
     layout();
-    if (still) { draw(lead, leadLength, leadLength); draw(trail, trailLength, trailLength); put(trail, trailLength); return; }
+    if (still) { draw(lead, leadLength, leadLength); draw(trail, trailLength, trailLength); put(trail, trailLength); heart.classList.add('on'); return; }
     if (!root.classList.contains('drawing')) { draw(lead, leadLength, leadLength); drawn = Math.min(drawn, trailLength); }
     wake();
   }
@@ -243,7 +256,7 @@ import Bun from './Bun.astro';
         arrive.unobserve(e.target);
       });
     }, { rootMargin: '0px 0px -8% 0px' });
-    document.querySelectorAll('.hobby > *, .work > h2, .work li, .pics > h2, .pics .hint, .table > li, #contact h2, #contact li').forEach((e) => arrive.observe(e));
+    document.querySelectorAll('.hobby > *, .work > h2, .work li, .pics > h2, .pics .hint, .table > li, #contact .profile, #contact li').forEach((e) => arrive.observe(e));
   }
 
   document.fonts.ready.then(() => {
@@ -259,4 +272,8 @@ import Bun from './Bun.astro';
   #line { position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none; overflow: hidden; }
   #line path { fill: none; stroke: var(--line); stroke-width: 3; stroke-linecap: round; opacity: 0; }
   #line path:global(.on) { opacity: 1; }
+  /* The heart fills in and beats once the line has finished. */
+  #line .heart { fill: var(--band); stroke: none; transition: opacity 0.5s; }
+  @media (prefers-reduced-motion: no-preference) { #line .heart:global(.on) { animation: beat 1.5s ease-in-out infinite; } }
+  @keyframes beat { 0%, 45%, 100% { transform: none; } 12% { transform: scale(1.09); } 24% { transform: none; } 34% { transform: scale(1.05); } }
 </style>

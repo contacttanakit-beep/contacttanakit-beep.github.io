@@ -2,28 +2,12 @@
 // Plays a short piece of a song through YouTube's own player, so the artist is credited and paid.
 // The player must stay visible in the page, at least 200 by 200 pixels (YouTube's rules).
 // Browsers only allow sound once the visitor has clicked, tapped or pressed a key,
-// so until then the player starts silently and the button invites a tap.
-import play from 'bootstrap-icons/icons/play-fill.svg?raw';
-import pause from 'bootstrap-icons/icons/pause-fill.svg?raw';
-import volume from 'bootstrap-icons/icons/volume-up-fill.svg?raw';
-import mute from 'bootstrap-icons/icons/volume-mute-fill.svg?raw';
+// so until then the player starts silently and the button in the navigation bar invites a tap.
 import { site } from '../data/site';
-const { id, title, artist, start, seconds, volume: loudness } = site.music;
+const { id, start, seconds, volume } = site.music;
 ---
-<div class="music" data-id={id} data-start={start} data-seconds={seconds} data-volume={loudness}>
-  <div class="slot">
-    <div class="controls" role="group" aria-label="Music" hidden>
-      <button type="button" aria-label="Play music">
-        <span class="icon off" set:html={play} /><span class="icon on" set:html={pause} /><span class="invite">Play music</span>
-      </button>
-      <label>
-        <span class="icon off" set:html={mute} /><span class="icon on" set:html={volume} />
-        <input type="range" min="0" max="100" step="1" aria-label="Music volume" />
-      </label>
-    </div>
-  </div>
+<div class="music" data-id={id} data-start={start} data-seconds={seconds} data-volume={volume}>
   <div class="screen"><div id="song"></div></div>
-  <p><a href={`https://www.youtube.com/watch?v=${id}`}>{title}, {artist}</a></p>
 </div>
 
 <script>
@@ -33,7 +17,7 @@ const { id, title, artist, start, seconds, volume: loudness } = site.music;
   }
   const PLAYING = 1, BUFFERING = 3;
   const root = document.querySelector<HTMLElement>('.music')!;
-  const controls = root.querySelector<HTMLElement>('.controls')!;
+  const controls = document.querySelector<HTMLElement>('.controls')!;
   const button = controls.querySelector('button')!, slider = controls.querySelector('input')!;
   const start = Number(root.dataset.start), end = start + Number(root.dataset.seconds), FADE = 3;
   const store = {
@@ -100,16 +84,9 @@ const { id, title, artist, start, seconds, volume: loudness } = site.music;
     gestures.forEach((g) => document.addEventListener(g, first, true));
   }
 
-  // The controls sit above the player, and float in the corner once both are out of sight.
-  // They never cover the player itself.
-  const slot = root.querySelector('.slot')!, screen = root.querySelector('.screen')!;
-  let inView = 0, slotSeen = true;
-  const watch = new IntersectionObserver((seen) => {
-    seen.forEach((e) => { if (e.target === screen) inView = e.intersectionRatio; else slotSeen = e.isIntersecting; });
-    controls.classList.toggle('floating', inView === 0 && !slotSeen);
-  }, { threshold: [0, 0.01, 0.5, 1] });
-  watch.observe(screen);
-  watch.observe(slot);
+  const screen = root.querySelector('.screen')!;
+  let inView = 0;
+  new IntersectionObserver((seen) => { inView = seen[seen.length - 1].intersectionRatio; }, { threshold: [0, 0.5, 1] }).observe(screen);
 
   function ready() {
     controls.hidden = false;
@@ -123,6 +100,7 @@ const { id, title, artist, start, seconds, volume: loudness } = site.music;
       store.set('volume', slider.value);
       show();
       if (sound) follow();
+      else if (controls.classList.contains('waiting')) { settle(); begin(); }
     });
     // Stay quiet for anyone who paused the music before, or who prefers less movement.
     if (store.get('music') === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -176,21 +154,6 @@ const { id, title, artist, start, seconds, volume: loudness } = site.music;
   .music { width: 17.5rem; max-width: 100%; margin-top: 2.25rem; }
   .screen { height: 200px; border-radius: 14px; overflow: hidden; background: var(--band); box-shadow: 0 8px 20px #0002; }
   .screen :global(iframe) { display: block; border: 0; }
-  p { margin-top: 0.6rem; font-size: 1rem; color: var(--soft); }
-  .slot { height: 3.5rem; margin-bottom: 0.75rem; }
-  .controls.floating { position: fixed; right: 1rem; bottom: 1rem; z-index: 5; }
-  .controls { display: flex; width: max-content; align-items: center; gap: 0.25rem; padding: 0.25rem; border: 2px solid var(--line); border-radius: 99px; background: var(--card); color: var(--line); }
-  .controls[hidden], label[hidden] { display: none; }
-  button { display: flex; align-items: center; justify-content: center; min-width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 99px; background: none; }
-  button:hover { background: var(--band); }
-  .icon :global(svg) { display: block; width: 1.5rem; height: 1.5rem; }
-  button .on, .playing button .off, .silent label .on, label .off { display: none; }
-  .playing button .on, .silent label .off { display: block; }
-  .invite { display: none; font: 600 1rem var(--display); }
-  .waiting button { padding: 0 1rem 0 0.6rem; gap: 0.25rem; }
-  .waiting .invite { display: block; }
-  label { display: flex; align-items: center; gap: 0.4rem; height: 2.75rem; padding-right: 0.9rem; }
-  input { width: 5rem; height: 2.75rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
   /* In the empty space beside the drawing when there is room for it. */
   @media (min-width: 72rem) { .music { position: absolute; right: 0; bottom: 0; margin: 0; } }
   @media print { .music { display: none; } }

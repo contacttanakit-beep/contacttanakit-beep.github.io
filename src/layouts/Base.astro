@@ -42,6 +42,7 @@ const onProjects = Astro.url.pathname.startsWith('/projects');
       <a class="home-link" href="/">{site.name}</a>
       <nav aria-label="Main">
         <a href="/projects/" aria-current={onProjects ? 'page' : undefined}>Projects</a>
+        <slot name="controls" />
         <button class="theme" type="button" aria-label="Switch between light and dark">
           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
         </button>

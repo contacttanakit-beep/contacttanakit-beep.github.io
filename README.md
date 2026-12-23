@@ -18,3 +18,8 @@ Then open http://localhost:4321
 
 `npm run todo` lists the placeholders still left.
 `npm run build` makes the finished site in `dist/`, which any static host can serve.
+
+## Publishing
+
+Every change pushed to `main` is built and published by GitHub Pages (`.github/workflows/publish.yml`).
+The web address is set as `url` in `src/data/site.ts`.

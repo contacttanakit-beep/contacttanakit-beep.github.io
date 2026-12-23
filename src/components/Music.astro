@@ -1,8 +1,8 @@
 ---
-// Plays a short piece of a song through YouTube's own player, so the artist is credited and paid.
+// Plays the hook of a song, over and over, through YouTube's own player, so the artist is credited and paid.
 // The player must stay visible in the page, at least 200 by 200 pixels (YouTube's rules).
 // Browsers only allow sound once the visitor has clicked, tapped or pressed a key,
-// so until then the player starts silently and the button in the navigation bar invites a tap.
+// so until then the player starts silently and the first click or tap anywhere brings in the sound.
 import { site } from '../data/site';
 const { id, start, seconds, volume } = site.music;
 ---
@@ -17,9 +17,9 @@ const { id, start, seconds, volume } = site.music;
   }
   const PLAYING = 1, BUFFERING = 3;
   const root = document.querySelector<HTMLElement>('.music')!;
-  const controls = document.querySelector<HTMLElement>('.controls')!;
+  const controls = document.querySelector<HTMLDetailsElement>('.controls')!, panel = controls.querySelector('.panel')!;
   const button = controls.querySelector('button')!, slider = controls.querySelector('input')!;
-  const start = Number(root.dataset.start), end = start + Number(root.dataset.seconds), FADE = 3;
+  const start = Number(root.dataset.start), end = start + Number(root.dataset.seconds), FADE = 1.5;
   const store = {
     get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } },
     set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} },
@@ -30,21 +30,21 @@ const { id, start, seconds, volume } = site.music;
   // Phones that only allow the hardware buttons to change the volume do not need a slider.
   const probe = document.createElement('audio');
   probe.volume = 0.5;
-  if (probe.volume !== 0.5) controls.querySelector('label')!.hidden = true;
+  if (probe.volume !== 0.5) slider.hidden = true;
 
   function show() {
     controls.classList.toggle('playing', sound);
-    controls.classList.toggle('silent', slider.value === '0');
     button.setAttribute('aria-label', sound ? 'Pause music' : 'Play music');
   }
   const active = () => [PLAYING, BUFFERING].includes(player.getPlayerState());
 
-  // Follows the song: fades it out over the last few seconds, then stops.
+  // Follows the song: eases the sound down at the end of the hook, goes back and eases it up again.
   function follow() {
-    const left = end - player.getCurrentTime();
     if (!sound) return;
-    if (left <= 0) { stop(); player.seekTo(start, true); player.pauseVideo(); return; }
-    player.setVolume(Number(slider.value) * Math.min(1, left / FADE));
+    const at = player.getCurrentTime(), left = end - at;
+    if (left <= 0) { player.setVolume(0); player.seekTo(start, true); return; }
+    const ease = Math.min(1, left / FADE, Math.max(0.1, (at - start) / FADE));
+    player.setVolume(Math.round(Number(slider.value) * ease));
   }
   function stop() {
     sound = false;
@@ -67,8 +67,8 @@ const { id, start, seconds, volume } = site.music;
 
   const gestures = ['click', 'keydown', 'touchend'];
   function first(e: Event) {
-    // The controls handle their own clicks, and a finger that was only scrolling does not count.
-    if (controls.contains(e.target as Node) || navigator.userActivation?.isActive === false) return;
+    // The stop button and slider handle their own clicks, and a finger that was only scrolling does not count.
+    if (panel.contains(e.target as Node) || navigator.userActivation?.isActive === false) return;
     settle();
     begin();
   }
@@ -88,13 +88,19 @@ const { id, start, seconds, volume } = site.music;
   let inView = 0;
   new IntersectionObserver((seen) => { inView = seen[seen.length - 1].intersectionRatio; }, { threshold: [0, 0.5, 1] }).observe(screen);
 
+  // A click elsewhere, or Escape, closes the little panel.
+  document.addEventListener('click', (e) => { if (!controls.contains(e.target as Node)) controls.open = false; });
+  controls.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && controls.open) { controls.open = false; controls.querySelector('summary')!.focus(); }
+  });
+
   function ready() {
     controls.hidden = false;
     show();
     button.addEventListener('click', () => {
       settle();
       if (sound) stop(); else begin();
-      store.set('music', sound ? 'on' : 'off');
+      try { sessionStorage.setItem('music', sound ? 'on' : 'off'); } catch {}
     });
     slider.addEventListener('input', () => {
       store.set('volume', slider.value);
@@ -102,21 +108,24 @@ const { id, start, seconds, volume } = site.music;
       if (sound) follow();
       else if (controls.classList.contains('waiting')) { settle(); begin(); }
     });
-    // Stay quiet for anyone who paused the music before, or who prefers less movement.
-    if (store.get('music') === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Stay quiet for the rest of a visit in which the music was paused, or who prefers less movement.
+    let paused = false;
+    try { paused = sessionStorage.getItem('music') === 'off'; } catch {}
+    if (paused || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     // YouTube asks that a player only starts by itself while at least half of it can be seen.
     if (inView < 0.5) { invite(); return; }
+    invite();
     trying = true;
     begin(); // Works straight away in browsers that allow it.
     setTimeout(() => {
       if (!trying) return;
       trying = false;
-      if (active()) return;
+      if (active()) { settle(); return; }
       sound = false;
       clearInterval(timer);
       player.mute();
       player.playVideo();
-      invite();
+      show();
     }, 1500);
   }
 

@@ -12,8 +12,8 @@ export const site = {
     text: 'Five since August 2025, and I led the team in four of them. Three ended with a place in the top 20. I like taking a messy business problem and finding the simple idea inside it.',
   },
   // The song on the home page (Fragile by Laufey). `id` is the end of its YouTube address (after "v=").
-  // Plays `seconds` of it from the `start` second (here the hook), then fades out. `volume` is the first setting, 0 to 100.
-  music: { id: 'z7f3SF4lGmI', start: 74, seconds: 31, volume: 40 },
+  // Plays `seconds` of it from the `start` second (here the hook), again and again. `volume` is the first setting, 0 to 100.
+  music: { id: 'z7f3SF4lGmI', start: 74, seconds: 38, volume: 40 },
   // Remove any line you do not need. Logos exist for Email, LinkedIn and GitHub.
   links: [
     { label: 'Email', href: 'mailto:contacttanakit@gmail.com' },

@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import profile from '../assets/profile.jpg';
 import Contact from '../components/Contact.astro';
 import Cat from '../components/Cat.astro';
+import Music from '../components/Music.astro';
 import Line from '../components/Line.astro';
 import Person from '../components/Person.astro';
 import Base from '../layouts/Base.astro';
@@ -33,6 +34,7 @@ import { featuredProjects } from '../data/projects';
     </div>
     <p class="lead">{site.intro}</p>
     <p class="aside">{site.aside}</p>
+    <Music />
   </section>
 
   <section class="hobby">
@@ -65,9 +67,10 @@ import { featuredProjects } from '../data/projects';
 <style>
   section { margin-top: var(--section); }
   /* Content sits above the travelling line. */
-  section > :global(*) { position: relative; z-index: 1; }
+  section > :global(:not(.music)) { position: relative; z-index: 1; }
+  section > :global(.music) { z-index: 1; }
   section h2 { margin-bottom: 1.75rem; }
-  .intro { margin-top: clamp(1.5rem, 4vw, 3.5rem); }
+  .intro { position: relative; margin-top: clamp(1.5rem, 4vw, 3.5rem); }
   /* The face sits right beside the greeting, at every width. */
   .hi { display: flex; align-items: flex-end; gap: clamp(0.75rem, 3vw, 2.5rem); }
   .hi > div:first-child { min-width: 0; }

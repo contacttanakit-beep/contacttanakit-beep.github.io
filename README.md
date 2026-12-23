@@ -11,7 +11,7 @@ Then open http://localhost:4321
 
 | What | Where |
 | --- | --- |
-| Name, intro, hobby, links, web address | `src/data/site.ts` |
+| Name, intro, hobby, song, links, web address | `src/data/site.ts` |
 | Projects | `src/data/projects.ts` |
 | Photos | files in `src/assets/photos/`, listed in `src/data/photos.ts` |
 | Colours and fonts | top of `src/styles/global.css` |

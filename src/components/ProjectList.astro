@@ -1,0 +1,15 @@
+---
+import { formatDate, type Project } from '../data/projects';
+interface Props { items: Project[] }
+---
+<ul class="projects">
+  {Astro.props.items.map((p) => (
+    <li>
+      <time datetime={p.date}>{formatDate(p.date)}</time>
+      <div>
+        <h3>{p.link ? <a href={p.link}>{p.name}</a> : p.name}</h3>
+        <p>{p.description}</p>
+      </div>
+    </li>
+  ))}
+</ul>

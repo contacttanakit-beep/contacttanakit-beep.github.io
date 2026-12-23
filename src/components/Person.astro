@@ -1,0 +1,47 @@
+---
+// The doodle portrait on the home page: one pen, no fills.
+// The script in Line.astro draws the `data-pen` paths in this order. The travelling line
+// arrives at the start of the first path and leaves from the end of the last one.
+---
+<svg id="person" viewBox="58 2 238 326" role="img" aria-label="Simple line drawing of my face, turned to the left">
+  <!-- Three slightly different wobbles; switching between them makes the drawing feel hand-animated. -->
+  <defs>{[2, 5, 9].map((seed, i) => (
+    <filter id={`wobble-${i}`} x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed={seed} />
+      <feDisplacementMap in="SourceGraphic" scale="4" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  ))}</defs>
+  <g class="pen">
+    <path data-pen d="M112 326C141 327 156 308 150 276C134 285 115 283 104 270C92 255 93 232 96 212C81 215 61 208 62 196C63 185 85 172 94 150C98 140 101 130 102 119" />
+    <path data-pen d="M96 212C104 211 109 204 106 196" />
+    <path data-pen d="M150 276C184 268 209 243 218 207" />
+    <path data-pen d="M219 175C224 156 246 155 249 174C251 194 237 213 220 206" />
+    <path data-pen d="M229 180C236 175 241 183 234 191" />
+    <path data-pen class="brow" d="M106 140C112 133 120 132 127 137" />
+    <path data-pen class="brow" d="M152 136C162 128 175 129 184 137" />
+    <path data-pen d="M103 240C111 249 124 250 135 241" />
+    <path data-pen d="M86 128C113 118 132 94 138 62C150 98 176 122 206 130C205 148 209 163 219 175" />
+    <path data-pen d="M138 24C133 36 133 50 138 62" />
+    <path data-pen d="M162 30C201 36 232 61 245 100" />
+    <path data-pen d="M112 45C98 56 90 71 88 90" />
+    <path data-pen d="M86 128C67 111 65 82 80 58C94 35 116 20 138 24C150 4 196 -3 232 14C276 34 298 78 290 124C285 160 272 191 249 215C240 246 237 288 240 326" />
+  </g>
+  <g class="eyes"><path d="M117 152V162" /><path d="M167 151V161" /></g>
+</svg>
+
+<style>
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg g { fill: none; stroke: var(--line); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+  .eyes { stroke-width: 6; transition: opacity 0.3s; }
+  @media (max-width: 48rem) { svg g { stroke-width: 5; } .eyes { stroke-width: 8; } }
+  .eyes path { transform-box: fill-box; transform-origin: center; animation: blink 4.2s 1.5s infinite; }
+  .brow { transform-box: fill-box; animation: raise 5s 3s infinite; }
+  :global(html:not(.drawing)) .pen { animation: wobble 0.6s steps(1) infinite; }
+  @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+  @keyframes raise { 0%, 70%, 86%, 100% { transform: none; } 74%, 82% { transform: translateY(-7px); } }
+  @keyframes wobble { 0% { filter: url(#wobble-0); } 33% { filter: url(#wobble-1); } 66% { filter: url(#wobble-2); } }
+  @media (prefers-reduced-motion: reduce) { .pen, .brow, .eyes path { animation: none !important; } }
+  /* `drawing` is on <html> from first paint until the intro reaches the end. */
+  :global(.drawing) .pen path:not(:global(.on)) { opacity: 0; }
+  :global(.drawing) .eyes { opacity: 0; }
+</style>

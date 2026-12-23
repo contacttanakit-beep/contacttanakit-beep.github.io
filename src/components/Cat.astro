@@ -1,0 +1,40 @@
+---
+// A small cat that peeks over the greeting. It blinks, looks at the salapao
+// (see Line.astro), and smiles with closed eyes when you point at or tap it.
+---
+<svg id="cat" viewBox="0 0 160 106" aria-hidden="true">
+  <g class="body">
+    <path class="ear" d="M26 42C23 28 23 15 29 8C40 11 50 19 57 29" />
+    <path class="ear right" d="M134 42C137 28 137 15 131 8C120 11 110 19 103 29" />
+    <path d="M22 100C8 76 11 54 26 41C40 26 60 23 80 23C100 23 120 26 134 41C149 54 152 76 138 100" />
+    <path class="thin" d="M75 24C74 30 74 34 75 38M85 24C86 30 86 34 85 38" />
+    <g class="open"><g class="look">
+      <ellipse cx="53" cy="64" rx="10.5" ry="13.5" /><ellipse cx="107" cy="64" rx="10.5" ry="13.5" />
+      <g class="glint"><circle cx="57" cy="58" r="4.2" /><circle cx="49" cy="71" r="2.2" /><circle cx="111" cy="58" r="4.2" /><circle cx="103" cy="71" r="2.2" /></g>
+    </g></g>
+    <path class="happy" d="M42 68C46 56 60 56 64 68M96 68C100 56 114 56 118 68" />
+    <ellipse class="blush" cx="33" cy="81" rx="8" ry="4.5" /><ellipse class="blush" cx="127" cy="81" rx="8" ry="4.5" />
+    <path class="thin" d="M71 78C71 86 80 86 80 78C80 86 89 86 89 78" />
+    <path class="paw" d="M34 104C32 88 60 88 58 104M102 104C100 88 128 88 126 104" />
+    <path class="thin" d="M43 98V104M50 98V104M110 98V104M117 98V104" />
+  </g>
+</svg>
+
+<style>
+  svg { display: block; width: clamp(6.5rem, 11vw, 8.5rem); height: auto; margin: 0 0 -0.35rem 0.2rem; overflow: hidden; }
+  .body { fill: var(--paper); stroke: var(--line); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; animation: peek 0.7s 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards; }
+  .thin { fill: none; stroke-width: 2.6; }
+  .open { transform-box: fill-box; transform-origin: center; animation: blink 4.6s 2s infinite; }
+  .open ellipse { fill: var(--line); stroke: none; }
+  .glint { fill: var(--paper); stroke: none; }
+  .blush { fill: light-dark(#b9d9eb, #1d4f91); stroke: none; }
+  .happy { fill: none; opacity: 0; }
+  svg:hover .happy { opacity: 1; }
+  svg:hover .open { opacity: 0; }
+  .ear { transform-box: fill-box; transform-origin: bottom center; animation: twitch 6s 3s infinite; }
+  .ear.right { animation-delay: 5.5s; }
+  @keyframes peek { from { transform: translateY(106px); } }
+  @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.08); } }
+  @keyframes twitch { 0%, 94%, 100% { transform: rotate(0); } 96% { transform: rotate(-9deg); } 98% { transform: rotate(5deg); } }
+  @media (prefers-reduced-motion: reduce) { .body, .open, .ear { animation: none; } }
+</style>

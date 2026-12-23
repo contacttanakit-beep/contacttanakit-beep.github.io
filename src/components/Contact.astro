@@ -1,0 +1,21 @@
+---
+// Contact links with their logos (Bootstrap Icons, MIT licence).
+import github from 'bootstrap-icons/icons/github.svg?raw';
+import linkedin from 'bootstrap-icons/icons/linkedin.svg?raw';
+import email from 'bootstrap-icons/icons/envelope-fill.svg?raw';
+import { site } from '../data/site';
+const logos: Record<string, string> = { Email: email, GitHub: github, LinkedIn: linkedin };
+---
+<ul class="contact">
+  {site.links.map((l) => (
+    <li><a href={l.href}><span class="logo" aria-hidden="true" set:html={logos[l.label] ?? ''} />{l.label}</a></li>
+  ))}
+</ul>
+
+<style>
+  .contact { display: flex; flex-wrap: wrap; gap: 0.5rem 2.25rem; font: 600 1.5rem var(--display); }
+  a { display: inline-flex; align-items: center; gap: 0.6rem; padding-block: 0.4rem; text-decoration: none; }
+  a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  .logo :global(svg) { display: block; width: 1.75rem; height: 1.75rem; }
+  @media (max-width: 48rem) { .contact { flex-direction: column; } }
+</style>

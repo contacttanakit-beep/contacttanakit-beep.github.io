@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import ProjectList from '../components/ProjectList.astro';
+import { site } from '../data/site';
+import { allProjects } from '../data/projects';
+---
+<Base title={`Projects by ${site.fullName}`} description={`Everything ${site.name} has made, newest first.`} og="projects">
+  <h1>Projects</h1>
+  <ProjectList items={allProjects} />
+</Base>
+
+<style>
+  h1 { margin-block: clamp(2rem, 7vw, 5rem) clamp(2rem, 5vw, 3.5rem); }
+</style>

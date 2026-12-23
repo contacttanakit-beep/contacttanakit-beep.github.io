@@ -1,18 +1,20 @@
 ---
-// One line that enters from the top, underlines the name, draws the person,
+// One line that enters from the top, underlines the name, draws the person and the flowers under the song,
 // follows the visitor down the page behind a salapao, and ends by drawing a heart.
 import Bun from './Bun.astro';
 ---
-<svg id="line" aria-hidden="true"><path class="heart" /><path class="lead" /><path class="trail" /></svg>
+<svg id="line" aria-hidden="true"><path class="heart" /><path class="lead" /><path class="flowers" /><path class="trail" /></svg>
 <Bun />
 
 <script>
+  import { garden, GARDEN } from '../lib/garden';
   type Point = [number, number];
   const root = document.documentElement;
   const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
   const svg = $<SVGSVGElement>('#line');
   const lead = $<SVGPathElement>('#line .lead');
   const trail = $<SVGPathElement>('#line .trail');
+  const flowers = $<SVGPathElement>('#line .flowers');
   const bun = $('#bun');
   const profile = $('.profile'), heart = $<SVGPathElement>('#line .heart');
   const person = $<SVGSVGElement>('#person');
@@ -44,7 +46,7 @@ import Bun from './Bun.astro';
     return d;
   }
 
-  let leadLength = 0, trailLength = 0, heartStart = 0;
+  let leadLength = 0, flowersLength = 0, trailLength = 0, heartStart = 0;
   // How much of the trail to show for each STEP pixels down the page, starting at `top`.
   const STEP = 8;
   let reach: number[] = [], top = 0;
@@ -85,12 +87,20 @@ import Bun from './Bun.astro';
     const seam = second.t - 10;
     const intro = box($('.intro')), before = mid(intro.b, hobby.t), after = mid(hobby.b, work.t), across = mid(work.b, pics.t), last = mid(table.b, hello.t);
 
-    // Straight on down from the back of the neck when there is room beside the text,
-    // otherwise round the end of it, in the margin.
+    // From the back of the neck to the flowers under the song. On wide screens those are beside the
+    // greeting and belong to the opening drawing; otherwise the line reaches them on its way down.
     const text = words($('.intro .lead'));
-    const exit: Point[] = to[0] > text.r + 36
-      ? [to, [to[0] + 5, mid(to[1], before, 0.3)], [to[0] - 4, mid(to[1], before, 0.66)], [to[0] - 70, before - 6], [mid(L, to[0]), before - 2]]
-      : [to, [to[0] + 7, to[1] + 9], [mid(to[0], R), to[1] + 17], [R - 8, to[1] + 30], [R, mid(to[1], intro.b, 0.5)], [R - 2, intro.b - 6], [R - wide * 0.12, before + 4], [mid(L, R), before - 7]];
+    const song = box($('.music')), middle = mid(song.l, song.r), ground = song.b - 4, k = Math.min(1, (song.r - song.l) / GARDEN);
+    const beside = song.t < text.b, near = middle - (GARDEN / 2) * k, far = middle + (GARDEN / 2) * k;
+    let start = '', exit: Point[];
+    if (beside) {
+      flowers.setAttribute('d', curve([to, [mid(to[0], near, 0.3), mid(to[1], ground, 0.75)], [near - 10, ground], [near, ground]]) + garden(middle, ground, k, 1) + `C${far + 8} ${ground} ${R} ${ground + 8} ${R} ${ground + 38}`);
+      exit = [[R, ground + 38], [R + 1, mid(ground + 38, intro.b, 0.5)], [R - 2, intro.b - 6], [R - wide * 0.12, before + 4], [mid(L, R), before - 7], [L + wide * 0.1, before + 5]];
+    } else {
+      flowers.setAttribute('d', 'M0 0');
+      start = curve([to, [to[0] + 7, to[1] + 9], [mid(to[0], R), to[1] + 17], [R - 8, to[1] + 30], [R, mid(to[1], ground)], [R - 1, ground - 26], [mid(far, R), ground - 1], [far, ground]]) + garden(middle, ground, k, -1);
+      exit = [[near, ground], [near - 5, ground + 1], [mid(L, near, 0.25), mid(ground, hobby.t)]];
+    }
 
     // Between the projects the line wanders from side to side, in the gaps between rows.
     const items = [...document.querySelectorAll('.work li')].map(box);
@@ -113,7 +123,7 @@ import Bun from './Bun.astro';
     weave.push([R + 1, Math.max(list.b, work.b - 24)]);
 
     const points: Point[] = [
-...exit, [L + wide * 0.1, before + 5],
+      ...exit,
       [L, hobby.t + 26], [L + 3, mid(hobby.t, hobby.b)], [L - 2, hobby.b - 10], [L + 2, after], [L + 1, title.b - 16],
       [title.l + 16, title.b + 7], [mid(title.l, title.r), title.b + 10], [title.r, title.b + 4],
       // a loose loop beside the heading
@@ -130,10 +140,12 @@ import Bun from './Bun.astro';
       + c(-0.08, -1.7, -0.28, -1.86, -0.54, -1.84) + c(-0.8, -1.82, -1.02, -1.62, -1, -1.22) + c(-0.98, -0.74, -0.4, -0.34, 0, 0);
     heart.setAttribute('d', `M${tipX} ${tipY}${outline}Z`);
     heart.style.transformOrigin = `${tipX}px ${tipY - a}px`;
-    trail.setAttribute('d', curve(points) + c(-1.05, 0.36, -0.45, 0.36, 0, 0) + outline + c(0.4, 0.34, 0.95, 0.4, 1.55, 0.16));
+    const rest = curve(points);
+    trail.setAttribute('d', (start ? start + rest.slice(rest.indexOf('C')) : rest) + c(-1.05, 0.36, -0.45, 0.36, 0, 0) + outline + c(0.4, 0.34, 0.95, 0.4, 1.55, 0.16));
 
     root.classList.remove('measure');
     leadLength = lead.getTotalLength();
+    flowersLength = flowers.getTotalLength();
     trailLength = trail.getTotalLength();
     heartStart = trailLength - heart.getTotalLength() - a * 3.6;
     top = trail.getPointAtLength(0).y;
@@ -201,11 +213,11 @@ import Bun from './Bun.astro';
   function frame(now: number) {
     const dt = Math.min(50, now - before);
     before = now;
-    const all = [lead, ...pens], sizes = [leadLength, ...lengths];
+    const all = [lead, ...pens, flowers], sizes = [leadLength, ...lengths, flowersLength];
     const total = sizes.reduce((a, b) => a + b, 0);
     if (intro < total) {
-      // About three seconds, or much quicker if the visitor is already scrolling.
-      intro = Math.min(total, intro + (total / 3000) * dt * (scrollY > 80 ? 5 : 1));
+      // A few seconds, or much quicker if the visitor is already scrolling.
+      intro = Math.min(total, intro + (total / (flowersLength ? 4000 : 3000)) * dt * (scrollY > 80 ? 5 : 1));
       let left = intro;
       for (let i = 0; i < all.length; i++) {
         const part = Math.min(sizes[i], Math.max(0, left));
@@ -241,8 +253,8 @@ import Bun from './Bun.astro';
 
   function refresh() {
     layout();
-    if (still) { draw(lead, leadLength, leadLength); draw(trail, trailLength, trailLength); put(trail, trailLength); heart.classList.add('on'); return; }
-    if (!root.classList.contains('drawing')) { draw(lead, leadLength, leadLength); drawn = Math.min(drawn, trailLength); }
+    if (still) { draw(lead, leadLength, leadLength); draw(flowers, flowersLength, flowersLength); draw(trail, trailLength, trailLength); put(trail, trailLength); heart.classList.add('on'); return; }
+    if (!root.classList.contains('drawing')) { draw(lead, leadLength, leadLength); draw(flowers, flowersLength, flowersLength); drawn = Math.min(drawn, trailLength); }
     wake();
   }
 
@@ -270,8 +282,9 @@ import Bun from './Bun.astro';
 
 <style>
   #line { position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-  #line path { fill: none; stroke: var(--line); stroke-width: 3; stroke-linecap: round; opacity: 0; }
+  #line path { fill: none; stroke: var(--line); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
   #line path:global(.on) { opacity: 1; }
+  #line .flowers { stroke-width: 2.25; }
   /* The heart fills in and beats once the line has finished. */
   #line .heart { fill: var(--band); stroke: none; transition: opacity 0.5s; }
   @media (prefers-reduced-motion: no-preference) { #line .heart:global(.on) { animation: beat 1.5s ease-in-out infinite; } }

@@ -69,10 +69,15 @@ import { featuredProjects } from '../data/projects';
 <style>
   section { margin-top: var(--section); }
   /* Content sits above the travelling line. */
-  section > :global(:not(.music)) { position: relative; z-index: 1; }
-  section > :global(.music) { z-index: 1; }
+  section > :global(*) { position: relative; z-index: 1; }
   section h2 { margin-bottom: 1.75rem; }
-  .intro { position: relative; margin-top: clamp(1.5rem, 4vw, 3.5rem); }
+  .intro { margin-top: clamp(1.5rem, 4vw, 3.5rem); }
+  /* Wide screens: the song sits in the middle of the space beside the greeting. */
+  @media (min-width: 72rem) {
+    .intro { display: grid; grid-template-columns: auto minmax(340px, 1fr); }
+    .intro > :global(:not(.music)) { grid-column: 1; }
+    .intro > :global(.music) { grid-area: 1 / 2 / span 3; place-self: center; margin: 0; }
+  }
   /* The face sits right beside the greeting, at every width. */
   .hi { display: flex; align-items: flex-end; gap: clamp(0.75rem, 3vw, 2.5rem); }
   .hi > div:first-child { min-width: 0; }
